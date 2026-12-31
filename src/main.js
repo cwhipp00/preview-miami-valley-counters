@@ -387,6 +387,11 @@ function buildScenes(){
      const startX=-k*(cardW+gap);
      const x=startX*(1-e);
      const yy=(Math.abs(k)*(innerWidth<768?10:18))*e;
+     if(innerWidth<768){
+       const side=i%2===0?-1:1;
+       setStyle(sw,'transform','translate3d(0,'+((1-e)*(35+i*9)).toFixed(2)+'px,0) rotate('+(side*(1-e)*5).toFixed(3)+'deg)');
+       return;
+     }
      setStyle(sw,'transform','translate3d('+x.toFixed(2)+'px,'+yy.toFixed(2)+'px,0) rotate('+(angle*e-(1-e)*0).toFixed(3)+'deg)');
    });
  });
@@ -593,7 +598,7 @@ function updateChrome(y){
 
  // Hide the sticky call bar when it would cover footer links, and while in the hero.
  const fr=$('#footer').getBoundingClientRect();
- const hide=y<innerHeight*.65||fr.top<innerHeight-10;
+ const hide=y<(motion?hero.track.offsetTop+hero.total-innerHeight*.15:innerHeight*.65)||fr.top<innerHeight-10;
  if(hide!==callHidden){callHidden=hide;$('#callbar').classList.toggle('hide',hide);}
 }
 

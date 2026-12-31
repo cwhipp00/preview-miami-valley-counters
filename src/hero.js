@@ -22,45 +22,44 @@ function row(image,y,h,cuts,kind,start=0,end=1,extra={}){
  return arr;
 }
 
-// Each transition covers the full frame, so nothing pops at the boundary.
+const box=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
+
+// Traced object shapes. Coordinates are percentages of the locked 16:9 scene.
 export const TRANSITIONS=[
- // 1 -> 2: old cabinet doors swing off, then the lower run is carried away.
- {
-  mode:'remove',
-  pieces:[
-   ...row(0,0,36,[0,21,36.5,43.5,58,78,100],'door-off',0,.64,{dur:.42}),
-   ...row(0,36,18,[0,25,45,65,82,100],'tile-off',.24,.78,{dur:.34}),
-   ...row(0,54,46,[0,25,42,58,78,100],'box-out',.40,1,{dur:.38})
-  ]
- },
- // 2 -> 3: base boxes rise from the floor; upper cabinet doors swing shut.
- {
-  mode:'install',
-  pieces:[
-   ...row(2,52,48,[0,25,46,58,78,100],'box-in',0,.60,{dur:.40}),
-   ...row(2,0,34,[0,21,43.5,59,77,100],'drop-in',.30,.82,{dur:.36,door:true}),
-   ...row(2,34,18,[0,25,50,75,100],'press-in',.64,1,{dur:.22})
-  ]
- },
- // 3 -> 4: quartz slabs slide into position.
- {
-  mode:'install',
-  pieces:[
-   {image:3,x:0,y:40,w:47,h:18,kind:'slab',s:0,d:.52,dir:-1},
-   {image:3,x:47,y:40,w:53,h:18,kind:'slab',s:.28,d:.52,dir:1},
-   ...row(3,58,42,[0,50,100],'settle',.48,1,{dur:.40}),
-   ...row(3,0,40,[0,50,100],'settle',.55,1,{dur:.35})
-  ]
- },
- // 4 -> 5: backsplash tile by tile, appliances into place, golden light.
- {
-  mode:'finish',
-  pieces:[
-   {image:4,x:41.5,y:51.5,w:16.5,h:33,kind:'box-in',s:.40,d:.30},
-   {image:4,x:77.5,y:21.5,w:22.5,h:70,kind:'fridge-in',s:.46,d:.32},
-   {image:4,x:0,y:0,w:25,h:51.5,kind:'light',s:.70,d:.30}
-  ]
- }
+ {mode:'remove',image:0,pieces:[
+  {poly:box(21.1,0,36.5,36),kind:'door-off',s:0,d:.38},
+  {poly:box(36.5,0,43.4,36),kind:'door-off',s:.05,d:.36,flip:true},
+  {poly:box(43.4,0,58.8,32.4),kind:'door-off',s:.10,d:.36},
+  {poly:box(58.8,0,78.6,36),kind:'door-off',s:.15,d:.38,flip:true},
+  {poly:box(78.6,0,97.7,23),kind:'door-off',s:.20,d:.36},
+  ...[0,1,2,3,4,5].flatMap(c=>[0,1].map(r=>({
+     poly:box(21.1+c*(57.5/6),36+r*8,21.1+(c+1)*(57.5/6),44+r*8),
+     kind:'tile-off',s:.24+c*.035+r*.045,d:.35
+  }))),
+  {poly:[[0,54],[25.6,53.4],[25.6,81.5],[10,91.5],[0,89.5]],kind:'box-out',s:.38,d:.44},
+  {poly:box(25.6,53.4,41.7,81.8),kind:'box-out',s:.44,d:.43},
+  {poly:[[41.7,52],[59.3,52],[59.3,57],[58,57],[58,86.7],[41.7,84.6]],kind:'box-out',s:.36,d:.44},
+  {poly:box(59.3,53.6,78.6,88.5),kind:'box-out',s:.49,d:.42},
+  {poly:box(78.6,23,97.7,94),kind:'slide-out',s:.39,d:.46}
+ ]},
+ {mode:'install',image:2,pieces:[
+  {poly:[[0,58.5],[25.4,53.6],[26.5,53.6],[26.5,80.2],[10,92],[0,89.8]],kind:'rise',s:0,d:.35},
+  {poly:[[26.5,53.6],[36,53.6],[47,54.2],[47,76.5],[43.2,82.5],[26.5,80.2]],kind:'rise',s:.07,d:.35},
+  {poly:box(56,54.7,78.5,88.3),kind:'rise',s:.14,d:.35},
+  {poly:[[21.1,10.5],[35,8.4],[43.5,7.5],[43.5,34.3],[21.1,35.6]],kind:'drop',s:.30,d:.34},
+  {poly:[[43.5,7.5],[59.3,6.5],[59.3,27.2],[43.5,27.3]],kind:'drop',s:.40,d:.34},
+  {poly:[[59.3,6.5],[78.2,4.5],[78.2,32.7],[59.3,33.8]],kind:'drop',s:.50,d:.34},
+  {poly:[[78.2,4.5],[97.3,2.8],[97.3,21.3],[78.2,22.8]],kind:'drop',s:.62,d:.34}
+ ]},
+ {mode:'install',image:3,pieces:[
+  {poly:[[0,51.4],[10.6,51.1],[10.8,44.5],[11.5,42.6],[13.1,42],[14.3,43.8],[15.2,48.7],[13.9,49.4],[12.7,44.4],[11.6,45.2],[11.7,50.9],[47.3,50.3],[47.3,55.7],[43.1,57.5],[26,56.5],[10.2,61.3],[0,60.5]],kind:'slab',dir:-1,s:0,d:.55},
+  {poly:[[56.2,50.3],[100,50.3],[100,60.8],[85.8,59.8],[56.2,58.2]],kind:'slab',dir:1,s:.28,d:.55}
+ ]},
+ {mode:'finish',image:4,pieces:[
+  {poly:[[42.5,25.4],[58.2,25.1],[58.2,31.2],[44.1,31.6],[42.5,30.9]],kind:'lower',s:.32,d:.25},
+  {poly:[[42.6,52.4],[59.7,52.4],[59.7,54],[56.2,55],[56.2,84.3],[42.7,82.4]],kind:'rise',s:.39,d:.32},
+  {poly:box(78.3,21.4,97.5,91.5),kind:'fridge',s:.45,d:.33}
+ ]}
 ];
 
 export function createHero({onStage}={}){
@@ -146,28 +145,19 @@ export function createHero({onStage}={}){
    return d;
  }
 
- function makePiece(p){
-   const slot=document.createElement('div');
-   slot.className='piece';
-   // Slight overlap avoids hairline seams between adjacent pieces.
-   const l=p.x, t=p.y;
-   const r=Math.min(100,p.x+p.w+(p.x+p.w<100?.12:0));
-   const b=Math.min(100,p.y+p.h+(p.y+p.h<100?.16:0));
-   const w=r-l,h=b-t;
-   Object.assign(slot.style,{left:l+'%',top:t+'%',width:w+'%',height:h+'%'});
-   const inner=document.createElement('div');
-   inner.className='piece-inner';
-   Object.assign(inner.style,{
-     width:(10000/w)+'%',height:(10000/h)+'%',
-     left:(-l/w*100)+'%',top:(-t/h*100)+'%',
-     backgroundImage:'url("'+imgs[p.image].src+'")'
-   });
-   slot.appendChild(inner);
-   if(p.kind==='door-off'||p.kind==='drop-in'){
-     slot.style.transformOrigin=p.flip?'100% 50%':'0% 50%';
-   }
-   p.slot=slot;p.inner=inner;
-   return slot;
+ let clipId=0;
+ function pathOf(points){
+   return 'M'+points.map(([x,y])=>(x/100).toFixed(4)+' '+(y/100).toFixed(4)).join('L')+'Z';
+ }
+ function makePiece(p,tr){
+   const el=full(tr.image);el.classList.add('cut');
+   el.style.clipPath='polygon('+p.poly.map(([x,y])=>x+'% '+y+'%').join(',')+')';
+   const xs=p.poly.map(v=>v[0]),ys=p.poly.map(v=>v[1]);
+   p.x=Math.min(...xs);p.y=Math.min(...ys);
+   p.w=Math.max(...xs)-p.x;p.h=Math.max(...ys)-p.y;
+   el.style.transformOrigin=(p.flip?p.x+p.w:p.x)+'% 50%';
+   p.slot=el;
+   return el;
  }
 
  // Backsplash tiles
@@ -205,18 +195,38 @@ export function createHero({onStage}={}){
  tiles.forEach(t=>{t.s=(t.order/maxOrder)*.42;t.d=.075;});
 
  function build(){
-   for(let i=0;i<5;i++){
-     base.appendChild(full(i));
-   }
-   TRANSITIONS.forEach((tr,idx)=>{
+   for(let i=0;i<5;i++)base.appendChild(full(i));
+   TRANSITIONS.forEach((tr,ti)=>{
      const g=document.createElement('div');g.className='piece-group';
      if(tr.mode==='finish'){
-       tr.pieces=tr.pieces.filter(p=>p.kind!=='light');
-       const f=full(4); f.classList.add('finish-layer');
+       const f=full(4);f.classList.add('finish-layer');
        f.style.clipPath='url(#mvc-finish-clip)';
        g.appendChild(f);tr.finish=f;
+     }else{
+       // Surrounding walls and floor change only where no moving object sits.
+       tr.remain=[];
+       const regions=ti===2
+         ?[[0,0,100,53,'up'],[0,53,100,100,'down']]
+         :[[0,0,25,100,'down'],[25,0,50,100,'down'],[50,0,78.5,100,'down'],[78.5,0,100,100,'down']];
+       regions.forEach((rg,i)=>{
+         const wrapper=document.createElement('div');wrapper.className='full-img';
+         // Shared complement mask: reuse one SVG clip path per transition.
+         if(i===0){
+           const id='mvc-rest-'+(++clipId);
+           const c=document.createElementNS(SVG,'clipPath');
+           c.setAttribute('id',id);c.setAttribute('clipPathUnits','objectBoundingBox');
+           const pa=document.createElementNS(SVG,'path');
+           pa.setAttribute('clip-rule','evenodd');
+           pa.setAttribute('d',pathOf(box(0,0,100,100))+tr.pieces.map(q=>pathOf(q.poly)).join(''));
+           c.appendChild(pa);defs.appendChild(c);tr.restId=id;
+         }
+         const inner=full(tr.image);
+         inner.style.clipPath='url(#'+tr.restId+')';
+         wrapper.appendChild(inner);g.appendChild(wrapper);
+         tr.remain.push({wrapper,rg,s:tr.mode==='remove'?.28+i*.10:.42+i*.09,d:tr.mode==='remove'?.40:.30});
+       });
      }
-     tr.pieces.forEach(p=>g.appendChild(makePiece(p)));
+     tr.pieces.forEach(q=>g.appendChild(makePiece(q,tr)));
      piecesEl.appendChild(g);groups.push(g);
    });
  }
@@ -239,9 +249,9 @@ export function createHero({onStage}={}){
    let sw,sh;
    if(mobile){
      // Show most of the kitchen instead of an extreme portrait crop.
-     sh=wh; sw=sh*16/9;
-     const minW=ww;
-     if(sw<minW){sw=minW;sh=sw*9/16;}
+     sw=Math.max(ww,Math.min(wh*16/9,ww*1.95));
+     sh=sw*9/16;
+     if(sh>wh){sh=wh;sw=sh*16/9;}
    }else{
      sw=Math.max(ww,wh*16/9); sh=sw*9/16;
    }
@@ -252,7 +262,7 @@ export function createHero({onStage}={}){
 
  // Focal points: desktop stays nearly centered; phone follows the work.
  const focalD=[.52,.50,.52,.50,.50];
- const focalM=[.53,.48,.50,.48,.53];
+ const focalM=[.50,.50,.50,.50,.50];
 
  function smoothFocus(arr,p){
    // interpolate focal point across each transition
@@ -301,9 +311,10 @@ export function createHero({onStage}={}){
      // Removing old pieces reveals the next image underneath.
      showBase(tr.mode==='remove'?idx+1:idx);
      tr.pieces.forEach(pc=>renderPiece(pc,t));
+     renderRemainder(tr,t);
      if(tr.mode==='finish')renderFinish(t);
    }
-   groups.forEach((g,k)=>write(g,'hidden',k!==groupIndex));
+   groups.forEach((g,k)=>write(g,'display',k!==groupIndex?'none':'block'));
 
    // Camera push-in shared by every layer: all stages remain aligned.
    const cp_=clamp(y/motion);
@@ -360,63 +371,71 @@ export function createHero({onStage}={}){
    }
  }
 
- function renderPiece(p,t){
-   const q=clamp((t-p.s)/p.d);
-   const e=ease(q);
-   let tf='translate3d(0,0,0)';
-   let it='translate3d(0,0,0)';
-   let hidden=false;
+ function renderRemainder(tr,t){
+   if(!tr.remain)return;
+   tr.remain.forEach(({wrapper,rg,s,d})=>{
+     const e=ease((t-s)/d);
+     const [l,top,r,b,dir]=rg;
+     let a=top,z=b;
+     if(tr.mode==='remove'){
+       a=top+(b-top)*e;
+     }else if(dir==='up'){
+       a=b-(b-top)*e;
+     }else if(tr.image===3){
+       z=top+(b-top)*e;
+     }else{
+       a=b-(b-top)*e;
+     }
+     write(wrapper,'clipPath','inset('+a.toFixed(2)+'% '+(100-r).toFixed(2)+'% '+(100-z).toFixed(2)+'% '+l.toFixed(2)+'%)');
+   });
+ }
 
+ function renderPiece(p,t){
+   const q=clamp((t-p.s)/p.d),e=ease(q);
+   let tf='translate3d(0,0,0)',hidden=false;
    switch(p.kind){
     case 'door-off':
-      if(q>=1){hidden=true;break;}
-      tf='perspective(1400px) rotateY('+((p.flip?1:-1)*92*e).toFixed(2)+'deg)';
+      hidden=q>=1;
+      tf='perspective(1400px) rotateY('+((p.flip?1:-1)*90*e).toFixed(2)+'deg)';
       break;
     case 'tile-off':
-      if(q>=1){hidden=true;break;}
-      // Old backsplash breaks away downward in angled sections.
-      write(p.slot,'clipPath', 'polygon(0 '+(100*e).toFixed(2)+'%, 100% '+(100*clamp(e*1.15-.15)).toFixed(2)+'%, 100% 100%, 0 100%)');
-      break;
     case 'box-out':
-      if(q>=1){hidden=true;break;}
-      tf='translate3d(0,'+(102*e).toFixed(2)+'%,0)';
+      hidden=q>=1;
+      tf='translate3d(0,'+((100-p.y+2)*e).toFixed(2)+'%,0)';
       break;
-    case 'box-in':
-      if(q<=0){hidden=true;break;}
-      it='translate3d(0,'+((1-out(q))*p.h).toFixed(3)+'%,0)';
+    case 'slide-out':
+      hidden=q>=1;
+      tf='translate3d('+((100-p.x+2)*e).toFixed(2)+'%,0,0)';
       break;
-    case 'drop-in':
-      if(q<=0){hidden=true;break;}
-      if(q<.55){
-        const a=out(q/.55);
-        it='translate3d(0,'+(-(1-a)*p.h).toFixed(3)+'%,0)';
+    case 'rise':
+      hidden=q<=0;
+      tf='translate3d(0,'+((1-e)*(100-p.y+1)).toFixed(2)+'%,0)';
+      break;
+    case 'drop':
+      hidden=q<=0;
+      if(q<.72){
+        const a=out(q/.72);
+        tf='translate3d(0,'+(-(1-a)*(p.y+p.h+1)).toFixed(2)+'%,0)';
       }else{
-        const b=ease((q-.55)/.45);
-        // The upper cabinet settles, with a slight door-closing swing.
-        tf='perspective(1400px) rotateY('+((p.flip?-1:1)*0).toFixed(2)+'deg)';
-        it='translate3d(0,'+(-(1-b)*0).toFixed(3)+'%,0)';
-        tf='translate3d(0,'+((1-b)*-1.5*Math.sin(b*Math.PI)).toFixed(3)+'%,0)';
+        const a=ease((q-.72)/.28);
+        tf='perspective(1400px) rotateY('+((p.x<50?-1:1)*38*(1-a)).toFixed(2)+'deg)';
       }
       break;
-    case 'press-in':
-      if(q<=0){hidden=true;break;}
-      write(p.slot,'clipPath','inset(0 0 '+(100*(1-e)).toFixed(2)+'% 0)');
+    case 'lower':
+      hidden=q<=0;
+      tf='translate3d(0,'+(-(1-e)*18).toFixed(2)+'%,0)';
       break;
     case 'slab':
-      if(q<=0){hidden=true;break;}
-      it='translate3d('+(p.dir*(1-e)*p.w).toFixed(3)+'%,0,0)';
+      hidden=q<=0;
+      tf='translate3d('+(p.dir*(1-e)*(p.dir<0?p.x+p.w+1:101-p.x)).toFixed(2)+'%,0,0)';
       break;
-    case 'settle':
-      if(q<=0){hidden=true;break;}
-      write(p.slot,'clipPath','inset('+(100*(1-e)).toFixed(2)+'% 0 0 0)');
-      break;
-    case 'fridge-in':
-      if(q<=0){hidden=true;break;}
-      it='translate3d('+((1-e)*p.w).toFixed(3)+'%,0,0)';
+    case 'fridge':
+      hidden=q<=0;
+      tf='translate3d('+((1-e)*(101-p.x)).toFixed(2)+'%,0,0)';
       break;
    }
    write(p.slot,'hidden',hidden);
-   if(!hidden){write(p.slot,'transform',tf);write(p.inner,'transform',it);}
+   if(!hidden)write(p.slot,'transform',tf);
  }
 
  function rect(x,y,w,h){
