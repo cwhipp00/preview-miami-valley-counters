@@ -231,6 +231,7 @@ export function createHero({onStage}={}){
    });
  }
 
+ function fillSrc(n){return 'images/hero/fill-'+(mobile?'p-':'')+n+'.webp';}
  function layout(){
    const W=window.innerWidth,H=pin.clientHeight||window.innerHeight;
    mobile=W<768;
@@ -248,22 +249,24 @@ export function createHero({onStage}={}){
    const ww=win.clientWidth||W, wh=win.clientHeight||H;
    let sw,sh;
    if(mobile){
-     // Show most of the kitchen instead of an extreme portrait crop.
-     // Wider framing so the cabinet run and counters stay in view on phones.
-     sw=Math.max(ww,Math.min(wh*16/9,ww*1.18));
-     sh=sw*9/16;
-     if(sh>wh){sh=wh;sw=sh*16/9;}
+     // Tall phone frame: the scene fills the window height (about 62-70% of svh)
+     // and is cropped sideways around a per-stage focal point.
+     sh=wh;
+     sw=sh*16/9;
+     if(sw<ww){sw=ww;sh=sw*9/16;}
    }else{
      sw=Math.max(ww,wh*16/9); sh=sw*9/16;
    }
    scene.style.width=sw+'px';scene.style.height=sh+'px';
+   const wantFill=fillSrc(Math.max(1,activeStage+1));
+   if(!fillA.getAttribute('src')||!fillA.getAttribute('src').endsWith(wantFill.split('/').pop()))fillA.src=wantFill;
    scene.dataset.w=sw;scene.dataset.h=sh;
    lastP=-1;
  }
 
  // Focal points: desktop stays nearly centered; phone follows the work.
  const focalD=[.52,.50,.52,.50,.50];
- const focalM=[.50,.48,.50,.49,.52];
+ const focalM=[.50,.56,.50,.47,.52];
 
  function smoothFocus(arr,p){
    // interpolate focal point across each transition
@@ -343,7 +346,7 @@ export function createHero({onStage}={}){
    if(shown!==activeStage){
      const prev=activeStage;
      activeStage=shown;
-     fillA.src='images/hero/fill-'+(shown+1)+'.webp';
+     fillA.src=fillSrc(shown+1);
    }
 
    write(light,'opacity',(finished?1:idx===3?ease((t-.55)/.45):0).toFixed(3));
@@ -519,7 +522,7 @@ export function createHero({onStage}={}){
    }).catch(()=>false);
    // Avoid loading an extra small image on desktop: use the preloaded responsive image below.
    imgs[0]=await load(0);
-   fillA.src='images/hero/fill-1.webp';
+   fillA.src=fillSrc(1);
    // Rest load immediately after first paint of the first stage.
    const rest=await Promise.all([1,2,3,4].map(load));
    rest.forEach((im,i)=>imgs[i+1]=im);
@@ -540,7 +543,7 @@ export function createHero({onStage}={}){
    imgs[0]=first;
    const firstEl=full(0);
    $('#layer-before').appendChild(firstEl);
-   fillA.src='images/hero/fill-1.webp';
+   fillA.src=fillSrc(1);
    layout();
    positionOnly();
    const rest=await Promise.all([1,2,3,4].map(load));
