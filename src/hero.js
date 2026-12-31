@@ -53,7 +53,7 @@ export const TRANSITIONS=[
  ]},
  {mode:'install',image:3,pieces:[
   {poly:[[0,51.4],[10.6,51.1],[10.8,44.5],[11.5,42.6],[13.1,42],[14.3,43.8],[15.2,48.7],[13.9,49.4],[12.7,44.4],[11.6,45.2],[11.7,50.9],[47.3,50.3],[47.3,55.7],[43.1,57.5],[26,56.5],[10.2,61.3],[0,60.5]],kind:'slab',dir:-1,s:0,d:.55},
-  {poly:[[56.2,50.3],[100,50.3],[100,60.8],[85.8,59.8],[56.2,58.2]],kind:'slab',dir:1,s:.28,d:.55}
+  {poly:[[56.2,50.3],[78.3,50.3],[78.3,60.0],[56.2,58.2]],kind:'slab',dir:1,s:.28,d:.55}
  ]},
  {mode:'finish',image:4,pieces:[
   {poly:[[42.5,25.4],[58.2,25.1],[58.2,31.2],[44.1,31.6],[42.5,30.9]],kind:'lower',s:.32,d:.25},
@@ -206,8 +206,8 @@ export function createHero({onStage}={}){
        // Surrounding walls and floor change only where no moving object sits.
        tr.remain=[];
        const regions=ti===2
-         ?[[0,0,100,53,'up'],[0,53,100,100,'down']]
-         :[[0,0,25,100,'down'],[25,0,50,100,'down'],[50,0,78.5,100,'down'],[78.5,0,100,100,'down']];
+         ?[[0,0,100,53.3,'up'],[0,52.7,100,100,'down']]
+         :[[0,0,25.25,100,'down'],[24.75,0,50.25,100,'down'],[49.75,0,78.75,100,'down'],[78.25,0,100,100,'down']];
        regions.forEach((rg,i)=>{
          const wrapper=document.createElement('div');wrapper.className='full-img';
          // Shared complement mask: reuse one SVG clip path per transition.
@@ -249,7 +249,8 @@ export function createHero({onStage}={}){
    let sw,sh;
    if(mobile){
      // Show most of the kitchen instead of an extreme portrait crop.
-     sw=Math.max(ww,Math.min(wh*16/9,ww*1.95));
+     // Wider framing so the cabinet run and counters stay in view on phones.
+     sw=Math.max(ww,Math.min(wh*16/9,ww*1.18));
      sh=sw*9/16;
      if(sh>wh){sh=wh;sw=sh*16/9;}
    }else{
@@ -262,7 +263,7 @@ export function createHero({onStage}={}){
 
  // Focal points: desktop stays nearly centered; phone follows the work.
  const focalD=[.52,.50,.52,.50,.50];
- const focalM=[.50,.50,.50,.50,.50];
+ const focalM=[.50,.48,.50,.49,.52];
 
  function smoothFocus(arr,p){
    // interpolate focal point across each transition
