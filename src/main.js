@@ -748,22 +748,3 @@ window.addEventListener('load',()=>{
  }
 });
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(motion){measure();ScrollTrigger.refresh();}});
-
-window.__mvc={
- get hero(){return hero;},
- get lenis(){return lenis;},
- scrollToY,
- setHero(p){if(hero){heroShown=p;hero.render(p,true);}},
- settle(y){
-   scrollToY(y,{instant:true});
-   heroShown=clamp((y-heroTop())/Math.max(1,hero.total));
-   if(hero)hero.render(heroShown,true);
-   for(const sc of scenes){
-     sc.shown=sc.range(y,{top:sc.top,height:sc.height});
-     sc.render(sc.shown,sc.shown);sc.lastRendered=sc.shown;sc.rendered=true;
-   }
- },
- get shown(){return heroShown;},
- targetFor,
- scenes
-};

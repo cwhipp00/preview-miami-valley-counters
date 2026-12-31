@@ -526,9 +526,9 @@ export function createHero({onStage}={}){
    build();
    layout();
    render(Math.max(0,pending),true);
-   window.__heroReady=true;
+   heroReady=true;
  }
- let pending=0;
+ let pending=0, heroReady=false;
 
  // Make the first image visible before later stages finish loading.
  async function initFast(){
@@ -549,7 +549,7 @@ export function createHero({onStage}={}){
    layout();
    render(pending,true);
    firstEl.remove();
-   window.__heroReady=true;
+   heroReady=true;
  }
  async function loadFirst(){
    // Decode the browser-selected AVIF. Fall back to WebP if decoding fails.
@@ -571,7 +571,7 @@ export function createHero({onStage}={}){
 
  return {
    init:initFast,layout,
-   render(p,force){pending=p;if(window.__heroReady)render(p,force);},
+   render(p,force){pending=p;if(heroReady)render(p,force);},
    get total(){return total;},
    get motion(){return motion;},
    get segments(){return segments;},

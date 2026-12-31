@@ -4,11 +4,9 @@ export function initLock({gsap,ScrollTrigger,getLenis,getPoints,isBlocked}){
  let active=null, armed=false, dir=0, touching=false, pointer=false;
  let lastInput=-Infinity,lastMove=-Infinity,retry=0,cache=null;
  let touchesX=0,touchesY=0;
- const log=[];window.__snapLog=log;
 
  const maxY=()=>Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
  const points=()=>cache||(cache=getPoints());
- window.__snapState=()=>({active:active?.label||null,dir,armed,points:points().map(p=>({label:p.label,y:Math.round(p.y),r:Math.round(p.radius)}))});
 
  function cancel(stop=true){
    clearTimeout(retry);retry=0;
@@ -21,7 +19,6 @@ export function initLock({gsap,ScrollTrigger,getLenis,getPoints,isBlocked}){
  function finish(a){
    if(active!==a)return;
    active=null;armed=false;lastMove=performance.now();
-   log.push({ev:'finish',label:a.label,y:Math.round(window.scrollY)});
  }
  function blocked(){
    if(!armed||active||isBlocked())return true;
@@ -59,7 +56,6 @@ export function initLock({gsap,ScrollTrigger,getLenis,getPoints,isBlocked}){
    const l=getLenis();
    const a={label:p.label,lenis:!!l,tween:null};
    active=a;
-   log.push({ev:'start',label:p.label,from:Math.round(from),to:target,dir});
    if(l){
      if(Math.abs(l.animatedScroll-from)>1)l.scrollTo(from,{immediate:true,force:true});
      l.scrollTo(target,{duration,easing:ease,lock:false,onComplete:()=>finish(a)});
